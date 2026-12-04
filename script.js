@@ -9,7 +9,6 @@ const jobs = [
     {id:8, company:"Google", logo:"https://www.google.com/s2/favicons?domain=google.com&sz=128", title:"Graphic Designer", category:"Design", location:"Remote", salary:"3 - 5 LPA", type:"Remote"},
     {id:9, company:"Flipkart", logo:"https://commons.wikimedia.org/wiki/Special:FilePath/Flipkart%20logo%20%282026%29.svg", title:"Sales Executive", category:"Sales", location:"Bhopal", salary:"2 - 4 LPA", type:"Full Time"}
 ];  
-
 function getUsers() {
     return JSON.parse(localStorage.getItem("jobhubUsers") || "[]");
 }
