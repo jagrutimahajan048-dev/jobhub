@@ -9,175 +9,275 @@ let jobs = [
     {id:7, title:"Accountant", company:"Accenture", category:"Finance", location:"Mumbai"},
     {id:8, title:"Web Designer", company:"Microsoft", category:"Design", location:"Bangalore"}
 ];
+// Store current jobs
+let filteredJobs = [...jobs];
 
-// Display jobs
-function displayJobs(list) {
+// =====================================
+// DISPLAY JOBS
+// =====================================
 
-    let output = "";
+function displayJobs(jobArray) {
+    const container = document.getElementById("jobsContainer");
+    const noJobs = document.getElementById("noJobs");
 
-    list.forEach(job => {
+    if (!container) return;
 
-        output += `
-        <div class="job-card">
-            <h3>${job.title}</h3>
-            <p>Company: ${job.company}</p>
-            <p>Category: ${job.category}</p>
-            <p>📍 ${job.location || "India"}</p>
-            <button onclick="applyJob(${job.id})">
-                Apply Now
-            </button>
-        </div>
+    container.innerHTML = "";
+
+    if (jobArray.length === 0) {
+        if (noJobs) noJobs.style.display = "block";
+        return;
+    }
+
+    if (noJobs) noJobs.style.display = "none";
+
+    jobArray.forEach((job, index) => {
+        const card = document.createElement("div");
+        card.className = "job-card";
+
+        card.innerHTML = `
+            <div class="job-info">
+                <h3>${job.title}</h3>
+                <p><strong>${job.company}</strong></p>
+                <p>📍 ${job.location}</p>
+                <p>Category: ${job.category}</p>
+                <p>Job Type: ${job.type}</p>
+                <p>Salary: ${job.salary}</p>
+                <button onclick="applyJob(${index})">
+                    Apply Now
+                </button>
+            </div>
         `;
 
+        container.appendChild(card);
+    });
+}
+
+// =====================================
+// SEARCH JOBS
+// =====================================
+
+function searchJobs() {
+    const searchInput = document.getElementById("searchInput");
+    const locationInput = document.getElementById("locationInput");
+
+    const keyword = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
+
+    const location = locationInput
+        ? locationInput.value.toLowerCase().trim()
+        : "";
+
+    filteredJobs = jobs.filter(job => {
+        const matchesKeyword =
+            job.title.toLowerCase().includes(keyword) ||
+            job.company.toLowerCase().includes(keyword) ||
+            job.category.toLowerCase().includes(keyword);
+
+        const matchesLocation =
+            job.location.toLowerCase().includes(location);
+
+        return matchesKeyword && matchesLocation;
     });
 
-    document.getElementById("jobList").innerHTML =
-        output || "<p>No jobs found!</p>";
+    displayJobs(filteredJobs);
 }
 
-// Show all jobs
-function showJobs() {
-    displayJobs(jobs);
-}
+// =====================================
+// CATEGORY FILTER
+// =====================================
 
-// Search jobs
-function searchJobs() {
-
-    let value = document.getElementById("search")
-        .value.toLowerCase().trim();
-
-    let result = jobs.filter(job =>
-        job.title.toLowerCase().includes(value) ||
-        job.company.toLowerCase().includes(value) ||
-        job.category.toLowerCase().includes(value)
+function filterCategory(category) {
+    filteredJobs = jobs.filter(job =>
+        job.category.toLowerCase() === category.toLowerCase()
     );
 
-    displayJobs(result);
+    displayJobs(filteredJobs);
+
+    const jobsSection = document.getElementById("jobs");
+    if (jobsSection) {
+        jobsSection.scrollIntoView({ behavior: "smooth" });
+    }
 }
 
-// Category filter
-function filterJobs(category) {
+// =====================================
+// SHOW ALL JOBS
+// =====================================
 
-    let result = jobs.filter(job =>
-        job.category === category
-    );
+function showAllJobs() {
+    filteredJobs = [...jobs];
 
-    displayJobs(result);
+    const searchInput = document.getElementById("searchInput");
+    const locationInput = document.getElementById("locationInput");
 
-    document.getElementById("jobs")
-        .scrollIntoView({behavior:"smooth"});
+    if (searchInput) searchInput.value = "";
+    if (locationInput) locationInput.value = "";
+
+    displayJobs(filteredJobs);
 }
 
-// Apply for job
-function applyJob(id) {
+// =====================================
+// LOGIN MODAL
+// =====================================
 
-    let job = jobs.find(j => j.id === id);
+function openModal(type) {
+    const loginModal = document.getElementById("loginModal");
+    const registerModal = document.getElementById("registerModal");
+
+    if (loginModal) loginModal.style.display = "none";
+    if (registerModal) registerModal.style.display = "none";
+
+    if (type === "register") {
+        if (registerModal) registerModal.style.display = "block";
+    } else {
+        if (loginModal) loginModal.style.display = "block";
+    }
+}
+
+function closeModal() {
+    document.querySelectorAll(".modal").forEach(modal => {
+        modal.style.display = "none";
+    });
+}
+
+// =====================================
+// DEMO REGISTER
+// =====================================
+
+function register() {
+    const name = document.getElementById("registerName");
+    const email = document.getElementById("registerEmail");
+    const password = document.getElementById("registerPassword");
+
+    if (!name || !email || !password) return;
+
+    if (!name.value.trim() || !email.value.trim() || !password.value) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    alert("Registration demo successful! You can now login.");
+
+    openModal("login");
+}
+
+// =====================================
+// DEMO LOGIN
+// =====================================
+
+function login() {
+    const email = document.getElementById("loginEmail");
+    const password = document.getElementById("loginPassword");
+
+    if (!email || !password) return;
+
+    if (!email.value.trim() || !password.value) {
+        alert("Please enter email and password.");
+        return;
+    }
+
+    // Demo only: no real account authentication
+    sessionStorage.setItem("jobhub_demo_user", email.value.trim());
+
+    alert("Demo login successful!");
+
+    closeModal();
+    updateLoginStatus();
+}
+
+// =====================================
+// LOGOUT
+// =====================================
+
+function logoutUser() {
+    sessionStorage.removeItem("jobhub_demo_user");
+    alert("You have logged out.");
+    updateLoginStatus();
+}
+
+function updateLoginStatus() {
+    const user = sessionStorage.getItem("jobhub_demo_user");
+    const loginButtons = document.querySelectorAll(".login-btn");
+    const logoutButtons = document.querySelectorAll(".logout-btn");
+
+    loginButtons.forEach(button => {
+        button.style.display = user ? "none" : "";
+    });
+
+    logoutButtons.forEach(button => {
+        button.style.display = user ? "" : "none";
+    });
+}
+
+// =====================================
+// APPLY FOR JOB
+// =====================================
+
+function applyJob(index) {
+    const job = filteredJobs[index];
 
     if (!job) return;
 
-    let name = prompt("Enter your full name:");
+    const user = sessionStorage.getItem("jobhub_demo_user");
 
-    if (!name || !name.trim()) {
-        alert("Please enter your name");
+    if (!user) {
+        alert("Please login first to apply for a job.");
+        openModal("login");
         return;
     }
 
-    let applications =
-        JSON.parse(localStorage.getItem("applications")) || [];
+    alert("Demo application submitted for " + job.title + " at " + job.company + ".");
+}
 
-    applications.push({
-        name:name,
-        job:job.title,
-        company:job.company
+// =====================================
+// MOBILE MENU
+// =====================================
+
+function toggleMenu() {
+    const menu = document.querySelector(".nav-links");
+
+    if (menu) {
+        menu.classList.toggle("active");
+    }
+}
+
+// =====================================
+// FORM HANDLERS
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    displayJobs(jobs);
+    updateLoginStatus();
+
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    if (loginForm) {
+        loginForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            login();
+        });
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            register();
+        });
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener("click", function (event) {
+        if (event.target.classList.contains("modal")) {
+            closeModal();
+        }
     });
 
-    localStorage.setItem(
-        "applications",
-        JSON.stringify(applications)
-    );
+});
 
-    alert("Application submitted successfully!");
-}
 
-// Register
-function register() {
+     
 
-    let name = document.getElementById("regName").value.trim();
-    let email = document.getElementById("regEmail").value.trim();
-    let password = document.getElementById("regPassword").value;
-
-    if (!name || !email || !password) {
-        alert("Please fill all fields");
-        return;
-    }
-
-    if (password.length < 6) {
-        alert("Password must be at least 6 characters");
-        return;
-    }
-
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    if (users.some(u => u.email === email)) {
-        alert("Email already registered");
-        return;
-    }
-
-    users.push({name, email, password});
-
-    localStorage.setItem("users", JSON.stringify(users));
-
-    alert("Registration successful!");
-}
-
-// Login
-function login() {
-
-    let email = document.getElementById("loginEmail").value.trim();
-    let password = document.getElementById("loginPassword").value;
-
-    let users = JSON.parse(localStorage.getItem("users")) || [];
-
-    let user = users.find(u =>
-        u.email === email && u.password === password
-    );
-
-    if (user) {
-        alert("Welcome " + user.name);
-    } else {
-        alert("Invalid email or password");
-    }
-}
-
-// Post a job
-function postJob() {
-
-    let title = document.getElementById("jobTitle").value.trim();
-    let company = document.getElementById("jobCompany").value.trim();
-    let category = document.getElementById("jobCategory").value;
-
-    if (!title || !company) {
-        alert("Please fill all fields");
-        return;
-    }
-
-    let newJob = {
-        id: Date.now(),
-        title:title,
-        company:company,
-        category:category,
-        location:"India"
-    };
-
-    jobs.push(newJob);
-
-    alert("Job posted successfully!");
-
-    showJobs();
-
-    document.getElementById("jobTitle").value = "";
-    document.getElementById("jobCompany").value = "";
-}
-
-// Initial display
-showJobs();
+  
